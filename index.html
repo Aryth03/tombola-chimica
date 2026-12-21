@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tombola della Tavola Periodica — 118 Elementi</title>
+    <style>
+        :root {
+            --bg-1: #eef2ff;
+            --bg-2: #e0e7ff;
+            --bg-3: #f5f3ff;
+            --surface: #ffffff;
+            --surface-muted: #f1f5f9;
+            --ink: #0f172a;
+            --ink-muted: #64748b;
+            --border: #cbd5e1;
+            --primary: #4f46e5;
+            --accent: #7c3aed;
+            --emerald: #059669;
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 12px 28px rgba(79, 70, 229, 0.11);
+            --shadow-lg: 0 22px 48px rgba(15, 23, 42, 0.18);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--ink);
+            background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hidden { display: none !important; }
+
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #c7d2fe;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+        .brand-logo {
+            width: 42px; height: 42px; border-radius: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff; display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0; font-size: clamp(1rem, 2.4vw, 1.24rem); font-weight: 900;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .brand-sub { margin: 2px 0 0; font-size: 0.74rem; color: var(--ink-muted); font-weight: 700; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            border: 1px solid transparent; border-radius: var(--radius-md);
+            padding: 9px 14px; font-size: 0.85rem; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            transition: transform 0.14s ease, filter 0.15s ease, background-color 0.15s ease;
+            touch-action: manipulation;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25); }
+        .btn-start { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; box-shadow: 0 10px 22px rgba(13, 148, 136, 0.28); }
+        .btn-soft-indigo { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+        .btn-soft-emerald { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .btn-soft-slate { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+        .btn-soft-rose { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+        .btn-mini { padding: 6px 10px; font-size: 0.75rem; border-radius: 10px; }
+        .btn-full { width: 100%; padding: 13px 18px; font-size: 0.98rem; }
+
+        .container { max-width: 1180px; margin: 0 auto; padding: 24px 14px 58px; }
+        .card { background: var(--surface); border-radius: var(--radius-xl); border: 1px solid #e0e7ff; box-shadow: var(--shadow-md); }
+
+        /* Lobby */
+        .lobby-card { max-width: 560px; margin: 18px auto 0; padding: 30px 24px; text-align: center; }
+        .lobby-icon { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 20px; background: #eef2ff; display: grid; place-items: center; font-size: 34px; }
+        .lobby-card h2 { margin: 0; font-size: 1.55rem; font-weight: 900; }
+        .lobby-card p { margin: 10px 0 18px; color: var(--ink-muted); font-size: 0.92rem; line-height: 1.5; }
+
+        .form-group { text-align: left; margin-bottom: 14px; }
+        .form-label { display: block; font-size: 0.84rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
+        .input {
+            width: 100%; padding: 12px 14px; border-radius: var(--radius-md);
+            border: 1.5px solid var(--border); font-size: 0.98rem; font-weight: 600;
+            color: var(--ink); background: #fff; outline: none;
+        }
+        .input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14); }
+
+        .lobby-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-lg); padding: 16px; margin-top: 18px; text-align: left; }
+        .lobby-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+        .status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+        .status-waiting { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .status-live { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+
+        .participants-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .participant-tag { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; border-radius: 999px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; }
+
+        .lobby-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+        @media (min-width: 520px) { .lobby-actions { grid-template-columns: 1.3fr 1fr; } }
+
+        /* Roster */
+        .roster-card { padding: 24px; }
+        .roster-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .roster-add-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+        .roster-item { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .roster-name { font-weight: 900; font-size: 0.96rem; word-break: break-word; }
+        .roster-meta { font-size: 0.74rem; font-weight: 700; color: #047857; margin-top: 2px; }
+        .roster-win { font-size: 0.72rem; font-weight: 800; color: #4f46e5; margin-top: 2px; }
+        .roster-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+        /* Extractor / Tavola Periodica */
+        .extractor-card { padding: 22px; }
+        .extractor-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .extractor-hero {
+            background: linear-gradient(135deg, #1e1b4b, #312e81); color: #fff;
+            border-radius: var(--radius-xl); padding: 20px 22px;
+            display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 18px; margin-bottom: 16px;
+        }
+        .hero-box { width: 92px; height: 92px; border-radius: 20px; background: rgba(255, 255, 255, 0.14); border: 2px solid rgba(255, 255, 255, 0.28); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .hero-z { font-size: 0.75rem; font-weight: 800; opacity: 0.85; }
+        .hero-sym { font-size: 2.4rem; font-weight: 900; line-height: 1; }
+        .hero-title { margin: 0; font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 900; }
+        .hero-sub { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
+
+        .extractor-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .history-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; min-height: 30px; }
+        .history-chip { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: #f1f5f9; border: 1px solid #cbd5e1; }
+        .history-chip.latest { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+
+        .pt-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .pt-search { flex: 1 1 220px; max-width: 320px; padding: 9px 13px; border-radius: var(--radius-md); border: 1.5px solid var(--border); font-size: 0.88rem; font-weight: 600; outline: none; }
+        .pt-search:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14); }
+
+        .pt-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 12px; font-size: 0.72rem; font-weight: 700; color: #334155; }
+        .pt-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+        .pt-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.25); }
+
+        .pt-scroll { overflow-x: auto; padding-bottom: 6px; }
+        .pt-board { min-width: 980px; display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 4px; }
+        .pt-spacer { min-height: 54px; pointer-events: none; }
+        .pt-placeholder {
+            min-height: 54px; border-radius: 7px; border: 1.5px dashed #cbd5e1;
+            background: #f8fafc; color: #64748b; font-size: 0.62rem; font-weight: 800;
+            display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px;
+        }
+        .pt-series-label { grid-column: span 3; min-height: 52px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 0.72rem; font-weight: 800; color: var(--ink-muted); }
+
+        .pt-cell {
+            position: relative; min-height: 54px; border-radius: 7px;
+            border: 1.5px solid var(--cat-border); background: var(--cat-bg); color: var(--cat-ink);
+            padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; user-select: none; transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+        .pt-cell:hover { transform: translateY(-2px); z-index: 2; }
+        .pt-cell-z { font-size: 0.56rem; font-weight: 800; line-height: 1; opacity: 0.82; }
+        .pt-cell-sym { font-size: 0.92rem; font-weight: 900; line-height: 1.05; }
+        .pt-cell-name { font-size: 0.52rem; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pt-cell.drawn { background: #d1fae5; border-color: #10b981; color: #065f46; box-shadow: inset 0 0 0 1.5px #10b981; }
+        .pt-cell.drawn::after { content: "✓"; position: absolute; top: 1px; right: 3px; font-size: 0.62rem; font-weight: 900; color: #059669; }
+        .pt-cell.latest { background: #fef3c7; border-color: #f59e0b; color: #92400e; box-shadow: 0 0 0 2.5px #f59e0b; transform: scale(1.05); z-index: 4; }
+        .pt-cell.dimmed { opacity: 0.22; }
+
+        /* Cartella 3x8 */
+        .status-bar { padding: 18px 22px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+        .kicker { margin: 0; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); }
+        .student-title { margin: 2px 0 8px; font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 900; }
+        .badges-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; border: 1px solid transparent; }
+        .pill-count { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .pill-ambo { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+        .pill-terno { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+        .pill-quaterna { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+        .pill-cinquina { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .pill-tombola { background: #d1fae5; color: #065f46; border-color: #34d399; }
+
+        .live-strip { padding: 12px 18px; margin-bottom: 14px; border-radius: var(--radius-lg); background: #fff; border: 1.5px solid #c7d2fe; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow-sm); }
+        .last-draw-badge { display: inline-flex; align-items: center; gap: 10px; background: #eef2ff; color: #1e1b4b; padding: 6px 12px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; }
+        .last-draw-sym { background: var(--primary); color: #fff; padding: 3px 9px; border-radius: 8px; font-size: 1rem; font-weight: 900; }
+
+        .tombola-banner { margin-bottom: 16px; padding: 20px; border-radius: var(--radius-xl); background: linear-gradient(120deg, #059669, #0d9488, #4f46e5); color: #fff; text-align: center; }
+        .tombola-banner h3 { margin: 4px 0; font-size: clamp(1.35rem, 3.5vw, 1.9rem); font-weight: 900; }
+        .tombola-banner p { margin: 0; font-size: 0.92rem; }
+
+        .board-card { padding: 16px; overflow-x: auto; }
+        .board-grid { min-width: 820px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 9px; }
+
+        .col-header { border-radius: var(--radius-md); padding: 9px 6px; color: #fff; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .col-roman-num { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
+        .col-roman { font-weight: 900; font-size: 0.98rem; }
+        .col-num { font-size: 0.7rem; font-weight: 700; opacity: 0.92; }
+        .col-family { font-size: 0.64rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+        .cell-empty {
+            min-height: 96px; border-radius: var(--radius-md); background-color: var(--surface-muted);
+            background-image: repeating-linear-gradient(-45deg, rgba(148,163,184,0.18), rgba(148,163,184,0.18) 6px, transparent 6px, transparent 12px);
+            border: 2px dashed #cbd5e1; pointer-events: none;
+        }
+
+        .cell-element {
+            position: relative; min-height: 96px; border-radius: var(--radius-md);
+            border: 2px solid var(--group-border); background: var(--group-bg); color: var(--group-ink);
+            padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; user-select: none; transition: transform 0.14s ease; box-shadow: var(--shadow-sm);
+        }
+        .cell-element:hover { transform: translateY(-2px); }
+        .cell-z { align-self: flex-start; font-size: 0.72rem; font-weight: 800; opacity: 0.78; line-height: 1; }
+        .cell-symbol { font-size: 1.72rem; font-weight: 900; line-height: 1.05; margin: 3px 0; }
+        .cell-name { width: 100%; text-align: center; font-size: 0.72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cell-drawn-hint { box-shadow: 0 0 0 3px #f59e0b, 0 8px 18px rgba(245, 158, 11, 0.28); }
+        .cell-marked { background: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; box-shadow: inset 0 0 0 2px #10b981 !important; }
+        .cell-marked::after { content: "✓"; position: absolute; top: 5px; right: 7px; font-size: 0.95rem; font-weight: 900; color: #059669; }
+
+        /* Toast & Coriandoli */
+        #toast-container { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 60; width: min(92vw, 440px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast { padding: 12px 18px; border-radius: var(--radius-md); color: #fff; font-weight: 800; font-size: 0.92rem; text-align: center; box-shadow: var(--shadow-lg); transition: opacity 0.35s ease; }
+        #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70; }
+
+        /* Modale QR */
+        .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-card { width: 100%; max-width: 420px; background: #fff; border-radius: var(--radius-xl); padding: 22px; box-shadow: var(--shadow-lg); }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .modal-head h3 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+        .icon-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+        .qr-url-preview { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 7px 10px; font-size: 0.75rem; font-weight: 700; color: #334155; word-break: break-all; margin-bottom: 10px; }
+        .qr-frame { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 14px; display: grid; place-items: center; margin-bottom: 12px; }
+        .qr-frame canvas { width: 220px; height: 220px; border-radius: 8px; background: #fff; }
+        .qr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        @media (max-width: 600px) {
+            .btn-label-sm { display: none; }
+            .extractor-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    <div id="toast-container" aria-live="polite"></div>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">🧪</div>
+                <div style="min-width:0;">
+                    <h1 class="brand-title">Tombola della Tavola Periodica</h1>
+                    <p class="brand-sub">Tutti i 118 elementi (Z=1–118) · 8 fasce chimiche</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-nav-roster" type="button" class="btn btn-soft-indigo">👥 <span class="btn-label-sm">Lista ragazzi</span></button>
+                <button id="btn-nav-draw" type="button" class="btn btn-soft-emerald">🎲 <span class="btn-label-sm">Estrazione</span></button>
+                <button id="btn-nav-card" type="button" class="btn btn-soft-indigo hidden">📋 <span class="btn-label-sm">Cartella</span></button>
+                <button id="btn-open-qr" type="button" class="btn btn-soft-indigo">▦ <span class="btn-label-sm">QR Code</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- 1. LOBBY -->
+        <section id="lobby-screen" class="card lobby-card">
+            <div class="lobby-icon" aria-hidden="true">⚛️</div>
+            <h2>Lobby Tombola Chimica</h2>
+            <p>Inserisci il tuo nome per aprire la tua cartella 3×8 (5 elementi e 3 buchi per riga), oppure premi <strong>Start</strong> per aprire prima la lista dei ragazzi connessi.</p>
+
+            <form id="lobby-form">
+                <div class="form-group">
+                    <label for="player-name-input" class="form-label">Nome studente / giocatore</label>
+                    <input id="player-name-input" class="input" type="text" required autocomplete="off" placeholder="Es. Giulia Bianchi">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Apri la mia Cartella →</button>
+            </form>
+
+            <div class="lobby-box">
+                <div class="lobby-top">
+                    <span id="lobby-status-pill" class="status-chip status-waiting">⏳ In attesa dello Start</span>
+                    <span id="lobby-count" style="font-size:0.82rem;font-weight:800;color:#334155;">0 connessi</span>
+                </div>
+                <div id="lobby-participants" class="participants-list"></div>
+                <div class="lobby-actions">
+                    <button id="btn-start" type="button" class="btn btn-start btn-full">▶ Start</button>
+                    <button id="btn-lobby-qr" type="button" class="btn btn-soft-indigo btn-full">▦ QR Code</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LISTA RAGAZZI -->
+        <section id="roster-screen" class="card roster-card hidden">
+            <div class="roster-head">
+                <div>
+                    <p class="kicker">Schermata intermedia · Presenze</p>
+                    <h2 style="margin:2px 0 0;font-size:1.5rem;font-weight:900;">Ragazzi connessi (<span id="roster-count">0</span>)</h2>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <span id="roster-status-pill" class="status-chip status-live">🟢 Partita avviata</span>
+                    <button id="btn-go-draw" type="button" class="btn btn-start">🎲 Vai all'estrazione</button>
+                    <button id="btn-roster-to-lobby" type="button" class="btn btn-soft-slate">Torna alla lobby</button>
+                </div>
+            </div>
+
+            <form id="roster-add-form" class="roster-add-row">
+                <input id="roster-add-input" class="input" type="text" autocomplete="off" placeholder="Aggiungi manualmente un ragazzo/a..." style="flex:1 1 240px;">
+                <button type="submit" class="btn btn-soft-indigo">+ Aggiungi</button>
+            </form>
+
+            <div id="roster-list" class="roster-grid"></div>
+        </section>
+
+        <!-- 3. ESTRAZIONE CON TAVOLA PERIODICA -->
+        <section id="draw-screen" class="hidden">
+            <div class="card extractor-card">
+                <div class="extractor-top">
+                    <div>
+                        <p class="kicker">Estrazione senza ripetizioni</p>
+                        <h2 style="margin:2px 0 0;font-size:1.5rem;font-weight:900;">Tavola Periodica Estrattore</h2>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <span id="draw-status-pill" class="status-chip status-live">🟢 Partita avviata</span>
+                        <span class="pill pill-count">Estratti: <span id="drawn-count">0</span>/118</span>
+                    </div>
+                </div>
+
+                <div class="extractor-hero">
+                    <div class="hero-box">
+                        <span id="hero-z" class="hero-z">Z —</span>
+                        <span id="hero-sym" class="hero-sym">—</span>
+                    </div>
+                    <div>
+                        <h3 id="hero-name" class="hero-title">Pronti per estrarre</h3>
+                        <p id="hero-cat" class="hero-sub">Premi "Estrai elemento" o clicca su una casella della tavola periodica.</p>
+                    </div>
+                </div>
+
+                <div class="extractor-controls">
+                    <button id="btn-draw-element" type="button" class="btn btn-primary">🎲 Estrai elemento</button>
+                    <button id="btn-auto-draw" type="button" class="btn btn-soft-indigo">⏱ Auto-estrazione (4s): OFF</button>
+                    <button id="btn-reset-draws" type="button" class="btn btn-soft-rose">Reset estrazioni</button>
+                    <button id="btn-draw-to-roster" type="button" class="btn btn-soft-indigo">👥 Lista ragazzi</button>
+                    <button id="btn-draw-to-card" type="button" class="btn btn-soft-emerald">📋 Cartella</button>
+                </div>
+
+                <p class="form-label" style="margin-bottom:6px;">Storico recente</p>
+                <div id="draw-history" class="history-strip"></div>
+
+                <div class="pt-toolbar">
+                    <p class="form-label" style="margin:0;">Tavola Periodica (18 colonne × 7 periodi + Lantanidi & Attinidi)</p>
+                    <input id="pt-search" class="pt-search" type="search" autocomplete="off" placeholder="Cerca simbolo, nome o Z...">
+                </div>
+                <div id="pt-legend" class="pt-legend"></div>
+                <div class="pt-scroll">
+                    <div id="periodic-table" class="pt-board"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. CARTELLA STUDENTE -->
+        <section id="card-screen" class="hidden">
+            <div class="card status-bar">
+                <div>
+                    <p class="kicker">Cartella di</p>
+                    <h2 id="card-student-name" class="student-title"></h2>
+                    <div class="badges-row">
+                        <span id="card-status-pill" class="status-chip status-waiting">⏳ In attesa dello Start</span>
+                        <span class="pill pill-count">Segnati: <span id="card-marked-count">0</span>/15</span>
+                        <div id="card-badges" class="badges-row"></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button id="btn-card-to-roster" type="button" class="btn btn-soft-indigo">👥 Lista ragazzi</button>
+                    <button id="btn-card-to-draw" type="button" class="btn btn-start">🎲 Estrazione</button>
+                    <button id="btn-card-reset" type="button" class="btn btn-soft-rose">Azzera caselle</button>
+                    <button id="btn-change-student" type="button" class="btn btn-soft-slate">Cambia studente</button>
+                </div>
+            </div>
+
+            <div class="live-strip">
+                <div class="last-draw-badge">
+                    <span>Ultimo estratto:</span>
+                    <span id="card-last-sym" class="last-draw-sym">—</span>
+                    <span id="card-last-name">Nessuno</span>
+                </div>
+                <button id="btn-mark-last" type="button" class="btn btn-soft-emerald">Segna ultimo estratto</button>
+            </div>
+
+            <div id="tombola-banner" class="tombola-banner hidden">
+                <div style="font-size:2rem;">🏆</div>
+                <h3>TOMBOLA CHIMICA!</h3>
+                <p>Hai completato tutti i 15 elementi della tua cartella!</p>
+            </div>
+
+            <div class="card board-card">
+                <div id="board-grid" class="board-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modale QR Code -->
+    <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="qr-title">QR Code del Sito</h3>
+                <button id="btn-close-qr" type="button" class="icon-btn" aria-label="Chiudi">×</button>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+                <label for="qr-url-input" class="form-label">URL pubblico del sito</label>
+                <input id="qr-url-input" class="input" type="url" style="padding:9px 12px;font-size:0.86rem;" placeholder="https://tuo-sito.example/tombola-chimica.html">
+            </div>
+            <div id="qr-url-preview" class="qr-url-preview"></div>
+            <div class="qr-frame">
+                <canvas id="qr-canvas" width="220" height="220"></canvas>
+            </div>
+            <div class="qr-actions">
+                <button id="btn-copy-qr" type="button" class="btn btn-soft-indigo">Copia link</button>
+                <button id="btn-download-qr" type="button" class="btn btn-primary">Scarica PNG</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        "use strict";
+
+        const STORAGE_KEY = "tombola_chimica_v1";
+        const CHANNEL_NAME = "tombola_chimica_channel";
+        const ACTIVE_PLAYER_KEY = "tombola_chimica_active_player";
+        const PLAYER_MARKS_PREFIX = "tombola_chimica_player_marks_";
+
+        const GROUPS_DATA = [
+            { id: 1, roman: "I", groupNum: "1+H", family: "Alcalini & H", headerBg: "#e11d48", bg: "#fff1f2", border: "#fecdd3", ink: "#881337",
+              elements: [{ z: 1, s: "H", n: "Idrogeno" }, { z: 3, s: "Li", n: "Litio" }, { z: 11, s: "Na", n: "Sodio" }, { z: 19, s: "K", n: "Potassio" }, { z: 37, s: "Rb", n: "Rubidio" }, { z: 55, s: "Cs", n: "Cesio" }, { z: 87, s: "Fr", n: "Francio" }] },
+            { id: 2, roman: "II", groupNum: "2", family: "Alcalino-terrosi", headerBg: "#ea580c", bg: "#fff7ed", border: "#fed7aa", ink: "#7c2d12",
+              elements: [{ z: 4, s: "Be", n: "Berillio" }, { z: 12, s: "Mg", n: "Magnesio" }, { z: 20, s: "Ca", n: "Calcio" }, { z: 38, s: "Sr", n: "Stronzio" }, { z: 56, s: "Ba", n: "Bario" }, { z: 88, s: "Ra", n: "Radio" }] },
+            { id: 3, roman: "f", groupNum: "57-103", family: "Lantanidi & Attinidi", headerBg: "#b45309", bg: "#fefce8", border: "#fde047", ink: "#713f12",
+              elements: [{ z: 57, s: "La", n: "Lantanio" }, { z: 58, s: "Ce", n: "Cerio" }, { z: 59, s: "Pr", n: "Praseodimio" }, { z: 60, s: "Nd", n: "Neodimio" }, { z: 61, s: "Pm", n: "Promezio" }, { z: 62, s: "Sm", n: "Samario" }, { z: 63, s: "Eu", n: "Europio" }, { z: 64, s: "Gd", n: "Gadolinio" }, { z: 65, s: "Tb", n: "Terbio" }, { z: 66, s: "Dy", n: "Disprosio" }, { z: 67, s: "Ho", n: "Olmio" }, { z: 68, s: "Er", n: "Erbio" }, { z: 69, s: "Tm", n: "Tulio" }, { z: 70, s: "Yb", n: "Itterbio" }, { z: 71, s: "Lu", n: "Lutezio" }, { z: 89, s: "Ac", n: "Attinio" }, { z: 90, s: "Th", n: "Torio" }, { z: 91, s: "Pa", n: "Protoattinio" }, { z: 92, s: "U", n: "Uranio" }, { z: 93, s: "Np", n: "Nettunio" }, { z: 94, s: "Pu", n: "Plutonio" }, { z: 95, s: "Am", n: "Americio" }, { z: 96, s: "Cm", n: "Curio" }, { z: 97, s: "Bk", n: "Berkelio" }, { z: 98, s: "Cf", n: "Californio" }, { z: 99, s: "Es", n: "Einsteinio" }, { z: 100, s: "Fm", n: "Fermio" }, { z: 101, s: "Md", n: "Mendelevio" }, { z: 102, s: "No", n: "Nobelio" }, { z: 103, s: "Lr", n: "Laurenzio" }] },
+            { id: 4, roman: "d", groupNum: "3-12", family: "Metalli transizione", headerBg: "#65a30d", bg: "#f7fee7", border: "#d9f99d", ink: "#365314",
+              elements: [{ z: 21, s: "Sc", n: "Scandio" }, { z: 22, s: "Ti", n: "Titanio" }, { z: 23, s: "V", n: "Vanadio" }, { z: 24, s: "Cr", n: "Cromo" }, { z: 25, s: "Mn", n: "Manganese" }, { z: 26, s: "Fe", n: "Ferro" }, { z: 27, s: "Co", n: "Cobalto" }, { z: 28, s: "Ni", n: "Nichel" }, { z: 29, s: "Cu", n: "Rame" }, { z: 30, s: "Zn", n: "Zinco" }, { z: 39, s: "Y", n: "Ittrio" }, { z: 40, s: "Zr", n: "Zirconio" }, { z: 41, s: "Nb", n: "Niobio" }, { z: 42, s: "Mo", n: "Molibdeno" }, { z: 43, s: "Tc", n: "Tecnezio" }, { z: 44, s: "Ru", n: "Rutenio" }, { z: 45, s: "Rh", n: "Rodio" }, { z: 46, s: "Pd", n: "Palladio" }, { z: 47, s: "Ag", n: "Argento" }, { z: 48, s: "Cd", n: "Cadmio" }, { z: 72, s: "Hf", n: "Afnio" }, { z: 73, s: "Ta", n: "Tantalio" }, { z: 74, s: "W", n: "Tungsteno" }, { z: 75, s: "Re", n: "Renio" }, { z: 76, s: "Os", n: "Osmio" }, { z: 77, s: "Ir", n: "Iridio" }, { z: 78, s: "Pt", n: "Platino" }, { z: 79, s: "Au", n: "Oro" }, { z: 80, s: "Hg", n: "Mercurio" }, { z: 104, s: "Rf", n: "Rutherfordio" }, { z: 105, s: "Db", n: "Dubnio" }, { z: 106, s: "Sg", n: "Seaborgio" }, { z: 107, s: "Bh", n: "Bohrio" }, { z: 108, s: "Hs", n: "Hassio" }, { z: 109, s: "Mt", n: "Meitnerio" }, { z: 110, s: "Ds", n: "Darmstadtio" }, { z: 111, s: "Rg", n: "Roentgenio" }, { z: 112, s: "Cn", n: "Copernicio" }] },
+            { id: 5, roman: "p", groupNum: "13-15", family: "Metalli p & 13–15", headerBg: "#0d9488", bg: "#f0fdfa", border: "#99f6e4", ink: "#134e4a",
+              elements: [{ z: 5, s: "B", n: "Boro" }, { z: 6, s: "C", n: "Carbonio" }, { z: 7, s: "N", n: "Azoto" }, { z: 13, s: "Al", n: "Alluminio" }, { z: 14, s: "Si", n: "Silicio" }, { z: 15, s: "P", n: "Fosforo" }, { z: 31, s: "Ga", n: "Gallio" }, { z: 32, s: "Ge", n: "Germanio" }, { z: 33, s: "As", n: "Arsenico" }, { z: 49, s: "In", n: "Indio" }, { z: 50, s: "Sn", n: "Stagno" }, { z: 51, s: "Sb", n: "Antimonio" }, { z: 81, s: "Tl", n: "Tallio" }, { z: 82, s: "Pb", n: "Piombo" }, { z: 83, s: "Bi", n: "Bismuto" }, { z: 113, s: "Nh", n: "Nihonio" }, { z: 114, s: "Fl", n: "Flerovio" }, { z: 115, s: "Mc", n: "Moscovio" }] },
+            { id: 6, roman: "VI", groupNum: "16", family: "Calcogeni", headerBg: "#0284c7", bg: "#f0f9ff", border: "#bae6fd", ink: "#0c4a6e",
+              elements: [{ z: 8, s: "O", n: "Ossigeno" }, { z: 16, s: "S", n: "Zolfo" }, { z: 34, s: "Se", n: "Selenio" }, { z: 52, s: "Te", n: "Tellurio" }, { z: 84, s: "Po", n: "Polonio" }, { z: 116, s: "Lv", n: "Livermorio" }] },
+            { id: 7, roman: "VII", groupNum: "17", family: "Alogeni", headerBg: "#4f46e5", bg: "#eef2ff", border: "#c7d2fe", ink: "#312e81",
+              elements: [{ z: 9, s: "F", n: "Fluoro" }, { z: 17, s: "Cl", n: "Cloro" }, { z: 35, s: "Br", n: "Bromo" }, { z: 53, s: "I", n: "Iodio" }, { z: 85, s: "At", n: "Astato" }, { z: 117, s: "Ts", n: "Tennesso" }] },
+            { id: 8, roman: "VIII", groupNum: "18", family: "Gas nobili", headerBg: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe", ink: "#4c1d95",
+              elements: [{ z: 2, s: "He", n: "Elio" }, { z: 10, s: "Ne", n: "Neon" }, { z: 18, s: "Ar", n: "Argon" }, { z: 36, s: "Kr", n: "Kripton" }, { z: 54, s: "Xe", n: "Xeno" }, { z: 86, s: "Rn", n: "Radon" }, { z: 118, s: "Og", n: "Oganesson" }] }
+        ];
+
+        const ALL_ELEMENTS = GROUPS_DATA
+            .flatMap(g => g.elements.map(el => ({ z: el.z, s: el.s, n: el.n, family: g.family, groupNum: g.groupNum })))
+            .sort((a, b) => a.z - b.z);
+        const BY_Z = new Map(ALL_ELEMENTS.map(el => [el.z, el]));
+
+        const PERIODIC_POSITIONS = {
+            1: [1, 1], 2: [1, 18],
+            3: [2, 1], 4: [2, 2], 5: [2, 13], 6: [2, 14], 7: [2, 15], 8: [2, 16], 9: [2, 17], 10: [2, 18],
+            11: [3, 1], 12: [3, 2], 13: [3, 13], 14: [3, 14], 15: [3, 15], 16: [3, 16], 17: [3, 17], 18: [3, 18],
+            19: [4, 1], 20: [4, 2], 21: [4, 3], 22: [4, 4], 23: [4, 5], 24: [4, 6], 25: [4, 7], 26: [4, 8], 27: [4, 9], 28: [4, 10], 29: [4, 11], 30: [4, 12], 31: [4, 13], 32: [4, 14], 33: [4, 15], 34: [4, 16], 35: [4, 17], 36: [4, 18],
+            37: [5, 1], 38: [5, 2], 39: [5, 3], 40: [5, 4], 41: [5, 5], 42: [5, 6], 43: [5, 7], 44: [5, 8], 45: [5, 9], 46: [5, 10], 47: [5, 11], 48: [5, 12], 49: [5, 13], 50: [5, 14], 51: [5, 15], 52: [5, 16], 53: [5, 17], 54: [5, 18],
+            55: [6, 1], 56: [6, 2], 72: [6, 4], 73: [6, 5], 74: [6, 6], 75: [6, 7], 76: [6, 8], 77: [6, 9], 78: [6, 10], 79: [6, 11], 80: [6, 12], 81: [6, 13], 82: [6, 14], 83: [6, 15], 84: [6, 16], 85: [6, 17], 86: [6, 18],
+            87: [7, 1], 88: [7, 2], 104: [7, 4], 105: [7, 5], 106: [7, 6], 107: [7, 7], 108: [7, 8], 109: [7, 9], 110: [7, 10], 111: [7, 11], 112: [7, 12], 113: [7, 13], 114: [7, 14], 115: [7, 15], 116: [7, 16], 117: [7, 17], 118: [7, 18],
+            57: [9, 4], 58: [9, 5], 59: [9, 6], 60: [9, 7], 61: [9, 8], 62: [9, 9], 63: [9, 10], 64: [9, 11], 65: [9, 12], 66: [9, 13], 67: [9, 14], 68: [9, 15], 69: [9, 16], 70: [9, 17], 71: [9, 18],
+            89: [10, 4], 90: [10, 5], 91: [10, 6], 92: [10, 7], 93: [10, 8], 94: [10, 9], 95: [10, 10], 96: [10, 11], 97: [10, 12], 98: [10, 13], 99: [10, 14], 100: [10, 15], 101: [10, 16], 102: [10, 17], 103: [10, 18]
+        };
+
+        const CATEGORY_STYLE = {
+            "Alcalini & H": { bg: "#ffe4e6", border: "#fda4af", ink: "#881337" },
+            "Alcalino-terrosi": { bg: "#ffedd5", border: "#fdba74", ink: "#7c2d12" },
+            "Metalli transizione": { bg: "#ecfccb", border: "#bef264", ink: "#365314" },
+            "Metalli p & 13–15": { bg: "#ccfbf1", border: "#5eead4", ink: "#134e4a" },
+            "Calcogeni": { bg: "#e0f2fe", border: "#7dd3fc", ink: "#0c4a6e" },
+            "Alogeni": { bg: "#e0e7ff", border: "#a5b4fc", ink: "#312e81" },
+            "Gas nobili": { bg: "#ede9fe", border: "#c4b5fd", ink: "#4c1d95" },
+            "Lantanidi & Attinidi": { bg: "#fef9c3", border: "#fde047", ink: "#713f12" }
+        };
+
+        function normalizeName(name) {
+            return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+        }
+
+        function hashString(str) {
+            let h = 0x811c9dc5;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 0x01000193);
+            }
+            return h >>> 0;
+        }
+
+        function mulberry32(seed) {
+            let a = seed >>> 0;
+            return function () {
+                a = (a + 0x6d2b79f5) >>> 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function seededShuffle(items, rng) {
+            const arr = items.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateCard(name) {
+            const rng = mulberry32(hashString(normalizeName(name)));
+            const colCounts = Array(8).fill(1);
+            const pool = [];
+            for (let c = 0; c < 8; c++) pool.push(c, c);
+            const shuffledPool = seededShuffle(pool, rng);
+            for (let i = 0; i < 15 - 8; i++) colCounts[shuffledPool[i]]++;
+
+            const layout = Array.from({ length: 3 }, () => Array(8).fill(false));
+            const rowCounts = [0, 0, 0];
+            const colsOrder = seededShuffle([0, 1, 2, 3, 4, 5, 6, 7], rng).sort((a, b) => colCounts[b] - colCounts[a]);
+
+            for (const c of colsOrder) {
+                const need = colCounts[c];
+                if (need === 3) {
+                    for (let r = 0; r < 3; r++) { layout[r][c] = true; rowCounts[r]++; }
+                } else {
+                    const rowOrder = seededShuffle([0, 1, 2], rng).sort((a, b) => rowCounts[a] - rowCounts[b]);
+                    let placed = 0;
+                    for (const r of rowOrder) {
+                        if (rowCounts[r] < 5 && placed < need) {
+                            layout[r][c] = true;
+                            rowCounts[r]++;
+                            placed++;
+                        }
+                    }
+                }
+            }
+
+            const colElements = GROUPS_DATA.map((group, colIdx) => {
+                const picked = seededShuffle(group.elements, rng).slice(0, colCounts[colIdx]);
+                picked.sort((a, b) => a.z - b.z);
+                return picked;
+            });
+
+            const cursors = Array(8).fill(0);
+            const rows = [];
+            for (let r = 0; r < 3; r++) {
+                const row = [];
+                for (let c = 0; c < 8; c++) {
+                    row.push({ group: GROUPS_DATA[c], element: layout[r][c] ? colElements[c][cursors[c]++] : null });
+                }
+                rows.push(row);
+            }
+            return rows;
+        }
+
+        // QR Code puro in JS
+        const PureQR = (function () {
+            const EXP = new Uint8Array(512);
+            const LOG = new Uint8Array(256);
+            let x = 1;
+            for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+            for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+            const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[(LOG[a] + LOG[b]) % 255];
+
+            function rsEncode(data, ecLen) {
+                let gen = [1];
+                for (let i = 0; i < ecLen; i++) {
+                    const next = new Array(gen.length + 1).fill(0);
+                    const factor = EXP[i];
+                    for (let j = 0; j < gen.length; j++) { next[j] ^= gen[j]; next[j + 1] ^= gfMul(gen[j], factor); }
+                    gen = next;
+                }
+                const ecc = new Array(ecLen).fill(0);
+                for (let i = 0; i < data.length; i++) {
+                    const factor = data[i] ^ ecc[0];
+                    ecc.shift(); ecc.push(0);
+                    for (let j = 0; j < ecLen; j++) ecc[j] ^= gfMul(gen[j], factor);
+                }
+                return ecc;
+            }
+
+            const SPECS = [
+                null,
+                { size: 21, total: 26, ec: 7, align: [] },
+                { size: 25, total: 44, ec: 10, align: [6, 18] },
+                { size: 29, total: 70, ec: 15, align: [6, 22] },
+                { size: 33, total: 100, ec: 20, align: [6, 26] },
+                { size: 37, total: 134, ec: 26, align: [6, 30] },
+                { size: 41, total: 172, ec: 18, blocks: 2, align: [6, 34] },
+                { size: 45, total: 196, ec: 20, blocks: 2, align: [6, 22, 38] },
+                { size: 49, total: 242, ec: 24, blocks: 2, align: [6, 24, 42] },
+                { size: 53, total: 292, ec: 30, blocks: 2, align: [6, 26, 46] }
+            ];
+
+            function utf8Bytes(str) {
+                if (typeof TextEncoder !== "undefined") return Array.from(new TextEncoder().encode(str));
+                const out = [];
+                for (let i = 0; i < str.length; i++) {
+                    const c = str.charCodeAt(i);
+                    if (c < 0x80) out.push(c);
+                    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+                    else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+                }
+                return out;
+            }
+
+            function buildMatrix(text) {
+                const bytes = utf8Bytes(text || "https://example.com").slice(0, 120);
+                let ver = 1;
+                while (ver < SPECS.length - 1) {
+                    const s = SPECS[ver];
+                    const blocks = s.blocks || 1;
+                    if (bytes.length <= s.total - s.ec * blocks - 3) break;
+                    ver++;
+                }
+                const spec = SPECS[ver];
+                const size = spec.size;
+                const blocks = spec.blocks || 1;
+                const totalData = spec.total - spec.ec * blocks;
+
+                const bits = [];
+                const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+                pushBits(0b0100, 4); pushBits(bytes.length, 8);
+                bytes.forEach(b => pushBits(b, 8));
+                pushBits(0, Math.min(4, totalData * 8 - bits.length));
+                while (bits.length % 8 !== 0) bits.push(0);
+
+                const dataBytes = [];
+                for (let i = 0; i < bits.length; i += 8) {
+                    let b = 0;
+                    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+                    dataBytes.push(b);
+                }
+                const pad = [0xec, 0x11];
+                let p = 0;
+                while (dataBytes.length < totalData) dataBytes.push(pad[p++ % 2]);
+
+                const dataBlocks = [], eccBlocks = [];
+                let off = 0;
+                for (let b = 0; b < blocks; b++) {
+                    const len = Math.floor(totalData / blocks) + (b < totalData % blocks ? 1 : 0);
+                    const chunk = dataBytes.slice(off, off + len);
+                    off += len;
+                    dataBlocks.push(chunk);
+                    eccBlocks.push(rsEncode(chunk, spec.ec));
+                }
+
+                const codewords = [];
+                const maxLen = Math.max(...dataBlocks.map(d => d.length));
+                for (let i = 0; i < maxLen; i++) for (let b = 0; b < blocks; b++) if (i < dataBlocks[b].length) codewords.push(dataBlocks[b][i]);
+                for (let i = 0; i < spec.ec; i++) for (let b = 0; b < blocks; b++) codewords.push(eccBlocks[b][i]);
+
+                const grid = Array.from({ length: size }, () => Array(size).fill(null));
+                const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+                const placeFinder = (r0, c0) => {
+                    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+                        const rr = r0 + r, cc = c0 + c;
+                        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                        const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                        const border = r === 0 || r === 6 || c === 0 || c === 6;
+                        const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                        grid[rr][cc] = inBox && (border || core);
+                        reserved[rr][cc] = true;
+                    }
+                };
+                placeFinder(0, 0); placeFinder(0, size - 7); placeFinder(size - 7, 0);
+
+                const align = spec.align;
+                for (let i = 0; i < align.length; i++) for (let j = 0; j < align.length; j++) {
+                    const r0 = align[i], c0 = align[j];
+                    if (reserved[r0][c0]) continue;
+                    for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+                        const dist = Math.max(Math.abs(r), Math.abs(c));
+                        grid[r0 + r][c0 + c] = dist === 2 || dist === 0;
+                        reserved[r0 + r][c0 + c] = true;
+                    }
+                }
+
+                for (let i = 8; i < size - 8; i++) {
+                    const v = i % 2 === 0;
+                    grid[6][i] = v; reserved[6][i] = true;
+                    grid[i][6] = v; reserved[i][6] = true;
+                }
+                grid[size - 8][8] = true; reserved[size - 8][8] = true;
+                for (let i = 0; i < 9; i++) { if (i < size) { reserved[8][i] = true; reserved[i][8] = true; } }
+                for (let i = 0; i < 8; i++) { reserved[8][size - 1 - i] = true; reserved[size - 1 - i][8] = true; }
+
+                const msgBits = [];
+                codewords.forEach(cw => { for (let i = 7; i >= 0; i--) msgBits.push((cw >> i) & 1); });
+
+                let bitIdx = 0, dir = -1;
+                for (let col = size - 1; col > 0; col -= 2) {
+                    if (col === 6) col--;
+                    for (let count = 0; count < size; count++) {
+                        const row = dir === -1 ? size - 1 - count : count;
+                        for (let cOff = 0; cOff < 2; cOff++) {
+                            const c = col - cOff;
+                            if (!reserved[row][c]) {
+                                const bit = bitIdx < msgBits.length ? msgBits[bitIdx++] : 0;
+                                grid[row][c] = (bit === 1) ^ ((row + c) % 2 === 0);
+                            }
+                        }
+                    }
+                    dir *= -1;
+                }
+
+                const fmt = 0x77c4;
+                for (let i = 0; i < 15; i++) {
+                    const bit = ((fmt >> (14 - i)) & 1) === 1;
+                    if (i < 6) grid[i][8] = bit;
+                    else if (i < 8) grid[i + 1][8] = bit;
+                    else grid[size - 15 + i][8] = bit;
+                    if (i < 8) grid[8][size - 1 - i] = bit;
+                    else if (i < 9) grid[8][15 - i] = bit;
+                    else grid[8][14 - i] = bit;
+                }
+                return grid;
+            }
+
+            function renderToCanvas(canvas, text) {
+                if (!canvas) return;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return;
+                const grid = buildMatrix(text);
+                const n = grid.length;
+                const quiet = 4;
+                const scale = canvas.width / (n + quiet * 2);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#0f172a";
+                for (let r = 0; r < n; r++) {
+                    for (let c = 0; c < n; c++) {
+                        if (grid[r][c]) {
+                            ctx.fillRect(Math.floor((c + quiet) * scale), Math.floor((r + quiet) * scale), Math.ceil(scale), Math.ceil(scale));
+                        }
+                    }
+                }
+            }
+            return { renderToCanvas };
+        })();
+
+        // Coriandoli
+        const confettiCanvas = document.getElementById("confetti-canvas");
+        const confettiCtx = confettiCanvas.getContext("2d");
+        let particles = [], confettiRaf = null;
+        function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+        window.addEventListener("resize", resizeConfetti);
+        resizeConfetti();
+
+        function launchConfetti(count) {
+            const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899"];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width, y: -15 - Math.random() * 140,
+                    w: 6 + Math.random() * 7, h: 5 + Math.random() * 6,
+                    vy: 2.5 + Math.random() * 4.2, vx: -1.8 + Math.random() * 3.6,
+                    rot: Math.random() * Math.PI * 2, vRot: -0.14 + Math.random() * 0.28,
+                    color: colors[Math.floor(Math.random() * colors.length)], life: 1
+                });
+            }
+            if (!confettiRaf) tickConfetti();
+        }
+        function tickConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            particles = particles.filter(p => p.y < confettiCanvas.height + 30 && p.life > 0.02);
+            for (const p of particles) {
+                p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+                if (p.y > confettiCanvas.height * 0.82) p.life *= 0.94;
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y); confettiCtx.rotate(p.rot);
+                confettiCtx.globalAlpha = p.life; confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+            }
+            confettiRaf = particles.length > 0 ? requestAnimationFrame(tickConfetti) : null;
+        }
+
+        // Stato unificato
+        function defaultPublicUrl() {
+            try {
+                const loc = window.location.href || "";
+                if (/^https?:\/\//i.test(loc)) return loc.split("#")[0].split("?")[0];
+            } catch { /* ignora */ }
+            return "https://example.com/tombola-chimica.html";
+        }
+
+        let state = {
+            gameStarted: false,
+            phase: "lobby",
+            drawnNumbers: [],
+            lastDrawn: null,
+            players: {},
+            publicUrl: defaultPublicUrl()
+        };
+
+        let activePlayer = "";
+        let currentCard = [];
+        let markedSet = new Set();
+        let announcedSet = new Set();
+        let autoTimer = null;
+
+        let channel = null;
+        try {
+            if (typeof BroadcastChannel !== "undefined") channel = new BroadcastChannel(CHANNEL_NAME);
+        } catch { channel = null; }
+
+        function readStorage(key) {
+            try { return localStorage.getItem(key); } catch { return null; }
+        }
+        function writeStorage(key, val) {
+            try { localStorage.setItem(key, val); } catch { /* ignora */ }
+        }
+
+        function loadState() {
+            try {
+                const raw = readStorage(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === "object") {
+                    state = {
+                        gameStarted: Boolean(parsed.gameStarted),
+                        phase: ["lobby", "roster", "draw"].includes(parsed.phase) ? parsed.phase : "lobby",
+                        drawnNumbers: Array.isArray(parsed.drawnNumbers) ? parsed.drawnNumbers.filter(n => BY_Z.has(n)) : [],
+                        lastDrawn: BY_Z.has(parsed.lastDrawn) ? parsed.lastDrawn : null,
+                        players: (parsed.players && typeof parsed.players === "object") ? parsed.players : {},
+                        publicUrl: typeof parsed.publicUrl === "string" && parsed.publicUrl.trim() ? parsed.publicUrl.trim() : defaultPublicUrl()
+                    };
+                }
+            } catch { /* ignora */ }
+        }
+
+        function saveState(broadcast = true) {
+            writeStorage(STORAGE_KEY, JSON.stringify(state));
+            if (broadcast && channel) {
+                try { channel.postMessage({ type: "state", payload: state }); } catch { /* ignora */ }
+            }
+        }
+
+        function showToast(text, bg) {
+            const d = document.createElement("div");
+            d.className = "toast";
+            d.style.background = bg;
+            d.textContent = text;
+            document.getElementById("toast-container").appendChild(d);
+            setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 360); }, 2600);
+        }
+
+        // DOM refs
+        const lobbyScreen = document.getElementById("lobby-screen");
+        const rosterScreen = document.getElementById("roster-screen");
+        const drawScreen = document.getElementById("draw-screen");
+        const cardScreen = document.getElementById("card-screen");
+        const btnNavCard = document.getElementById("btn-nav-card");
+
+        function showScreen(name) {
+            lobbyScreen.classList.toggle("hidden", name !== "lobby");
+            rosterScreen.classList.toggle("hidden", name !== "roster");
+            drawScreen.classList.toggle("hidden", name !== "draw");
+            cardScreen.classList.toggle("hidden", name !== "card");
+            btnNavCard.classList.toggle("hidden", !activePlayer);
+            if (name === "lobby") renderLobby();
+            if (name === "roster") renderRoster();
+            if (name === "draw") renderDraw();
+            if (name === "card") renderCard();
+        }
+
+        function updateStatusBadges() {
+            const text = state.gameStarted ? "🟢 Partita avviata" : "⏳ In attesa dello Start";
+            const cls = state.gameStarted ? "status-chip status-live" : "status-chip status-waiting";
+            ["lobby-status-pill", "roster-status-pill", "draw-status-pill", "card-status-pill"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.textContent = text; el.className = cls; }
+            });
+        }
+
+        function ensurePlayer(name) {
+            const clean = String(name || "").trim();
+            if (!clean) return null;
+            const key = normalizeName(clean);
+            if (!state.players[key]) {
+                state.players[key] = { name: clean, joinedAt: Date.now(), markedCount: 0, wins: [], lastSeen: Date.now() };
+            } else {
+                state.players[key].name = clean;
+                state.players[key].lastSeen = Date.now();
+            }
+            return key;
+        }
+
+        function loadMarksForPlayer(name) {
+            try {
+                const raw = readStorage(PLAYER_MARKS_PREFIX + hashString(normalizeName(name)));
+                const arr = JSON.parse(raw || "[]");
+                return new Set(Array.isArray(arr) ? arr : []);
+            } catch {
+                return new Set();
+            }
+        }
+
+        function saveMarksForPlayer(name, set) {
+            writeStorage(PLAYER_MARKS_PREFIX + hashString(normalizeName(name)), JSON.stringify(Array.from(set)));
+        }
+
+        function evaluateCardProgress(notify) {
+            let total = 0;
+            const flags = { ambo: false, terno: false, quaterna: false, cinquina: false, tombola: false };
+            const wins = [];
+
+            currentCard.forEach((row, idx) => {
+                const rNum = idx + 1;
+                const count = row.filter(c => c.element && markedSet.has(c.element.s)).length;
+                total += count;
+                if (count >= 2) { flags.ambo = true; wins.push(`Ambo R${rNum}`); }
+                if (count >= 3) { flags.terno = true; wins.push(`Terno R${rNum}`); }
+                if (count >= 4) { flags.quaterna = true; wins.push(`Quaterna R${rNum}`); }
+                if (count === 5) { flags.cinquina = true; wins.push(`Cinquina R${rNum}`); }
+
+                if (notify) {
+                    if (count === 2 && !announcedSet.has("a" + rNum)) { announcedSet.add("a" + rNum); showToast(`🎯 AMBO sulla Riga ${rNum}!`, "#4f46e5"); }
+                    else if (count === 3 && !announcedSet.has("t" + rNum)) { announcedSet.add("t" + rNum); showToast(`🔥 TERNO sulla Riga ${rNum}!`, "#7c3aed"); }
+                    else if (count === 4 && !announcedSet.has("q" + rNum)) { announcedSet.add("q" + rNum); showToast(`⚡ QUATERNA sulla Riga ${rNum}!`, "#0284c7"); }
+                    else if (count === 5 && !announcedSet.has("c" + rNum)) { announcedSet.add("c" + rNum); showToast(`🏅 CINQUINA! Riga ${rNum} completata!`, "#d97706"); launchConfetti(55); }
+                }
+            });
+
+            const banner = document.getElementById("tombola-banner");
+            if (total === 15) {
+                flags.tombola = true;
+                wins.push("TOMBOLA");
+                banner.classList.remove("hidden");
+                if (notify && !announcedSet.has("tombola")) {
+                    announcedSet.add("tombola");
+                    showToast("🎉 TOMBOLA CHIMICA! HAI VINTO!", "#059669");
+                    launchConfetti(120);
+                }
+            } else {
+                banner.classList.add("hidden");
+            }
+
+            document.getElementById("card-marked-count").textContent = String(total);
+
+            const badgesEl = document.getElementById("card-badges");
+            badgesEl.innerHTML = "";
+            [
+                ["ambo", "Ambo", "pill-ambo"],
+                ["terno", "Terno", "pill-terno"],
+                ["quaterna", "Quaterna", "pill-quaterna"],
+                ["cinquina", "Cinquina", "pill-cinquina"],
+                ["tombola", "🏆 Tombola", "pill-tombola"]
+            ].forEach(([k, label, cls]) => {
+                if (!flags[k]) return;
+                const s = document.createElement("span");
+                s.className = "pill " + cls;
+                s.textContent = label;
+                badgesEl.appendChild(s);
+            });
+
+            const pKey = normalizeName(activePlayer);
+            if (state.players[pKey]) {
+                state.players[pKey].markedCount = total;
+                state.players[pKey].wins = wins;
+                saveState(true);
+            }
+        }
+
+        function openPlayerCard(name) {
+            const clean = String(name || "").trim();
+            if (!clean) return;
+            activePlayer = clean;
+            writeStorage(ACTIVE_PLAYER_KEY, activePlayer);
+            const key = ensurePlayer(activePlayer);
+            currentCard = generateCard(activePlayer);
+            markedSet = loadMarksForPlayer(activePlayer);
+            announcedSet = new Set();
+            document.getElementById("card-student-name").textContent = activePlayer;
+            if (key) saveState(true);
+            evaluateCardProgress(false);
+            showScreen("card");
+        }
+
+        function renderLobby() {
+            updateStatusBadges();
+            const players = Object.values(state.players);
+            document.getElementById("lobby-count").textContent = `${players.length} ${players.length === 1 ? "connesso" : "connessi"}`;
+            const listEl = document.getElementById("lobby-participants");
+            listEl.innerHTML = "";
+            players.slice(-15).forEach(p => {
+                const tag = document.createElement("span");
+                tag.className = "participant-tag";
+                tag.textContent = p.name;
+                listEl.appendChild(tag);
+            });
+        }
+
+        function renderRoster() {
+            updateStatusBadges();
+            const entries = Object.entries(state.players);
+            document.getElementById("roster-count").textContent = String(entries.length);
+            const listEl = document.getElementById("roster-list");
+            listEl.innerHTML = "";
+
+            if (entries.length === 0) {
+                const p = document.createElement("p");
+                p.style.color = "var(--ink-muted)";
+                p.textContent = "Nessun ragazzo connesso. Aggiungi un nome qui sopra o fai entrare gli studenti dalla lobby.";
+                listEl.appendChild(p);
+                return;
+            }
+
+            entries.forEach(([key, p]) => {
+                const item = document.createElement("div");
+                item.className = "roster-item";
+
+                const info = document.createElement("div");
+                const nameEl = document.createElement("div");
+                nameEl.className = "roster-name";
+                nameEl.textContent = p.name;
+                const metaEl = document.createElement("div");
+                metaEl.className = "roster-meta";
+                metaEl.textContent = `Segnati: ${p.markedCount || 0}/15`;
+                info.append(nameEl, metaEl);
+
+                if (Array.isArray(p.wins) && p.wins.length > 0) {
+                    const winEl = document.createElement("div");
+                    winEl.className = "roster-win";
+                    winEl.textContent = "🏆 " + p.wins.join(", ");
+                    info.appendChild(winEl);
+                }
+
+                const actions = document.createElement("div");
+                actions.className = "roster-actions";
+
+                const openBtn = document.createElement("button");
+                openBtn.type = "button";
+                openBtn.className = "btn btn-soft-indigo btn-mini";
+                openBtn.textContent = "Apri cartella";
+                openBtn.addEventListener("click", () => openPlayerCard(p.name));
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn btn-soft-rose btn-mini";
+                delBtn.textContent = "Rimuovi";
+                delBtn.addEventListener("click", () => {
+                    delete state.players[key];
+                    saveState(true);
+                    renderRoster();
+                    renderLobby();
+                });
+
+                actions.append(openBtn, delBtn);
+                item.append(info, actions);
+                listEl.appendChild(item);
+            });
+        }
+
+        function renderDraw() {
+            updateStatusBadges();
+            const drawnSet = new Set(state.drawnNumbers);
+            document.getElementById("drawn-count").textContent = String(state.drawnNumbers.length);
+
+            const lastEl = BY_Z.get(state.lastDrawn);
+            if (lastEl) {
+                document.getElementById("hero-z").textContent = `Z ${lastEl.z}`;
+                document.getElementById("hero-sym").textContent = lastEl.s;
+                document.getElementById("hero-name").textContent = lastEl.n;
+                document.getElementById("hero-cat").textContent = `${lastEl.family} (Gruppo ${lastEl.groupNum})`;
+            } else {
+                document.getElementById("hero-z").textContent = "Z —";
+                document.getElementById("hero-sym").textContent = "—";
+                document.getElementById("hero-name").textContent = "Pronti per estrarre";
+                document.getElementById("hero-cat").textContent = "Premi \"Estrai elemento\" o clicca su una casella della tavola periodica.";
+            }
+
+            const histEl = document.getElementById("draw-history");
+            histEl.innerHTML = "";
+            state.drawnNumbers.slice().reverse().slice(0, 16).forEach((z, i) => {
+                const el = BY_Z.get(z);
+                const chip = document.createElement("span");
+                chip.className = "history-chip" + (i === 0 ? " latest" : "");
+                chip.textContent = el ? `${el.s} (${el.z})` : String(z);
+                histEl.appendChild(chip);
+            });
+
+            const legendEl = document.getElementById("pt-legend");
+            legendEl.innerHTML = "";
+            Object.entries(CATEGORY_STYLE).forEach(([label, st]) => {
+                const item = document.createElement("span");
+                item.className = "pt-legend-item";
+                const sw = document.createElement("span");
+                sw.className = "pt-swatch";
+                sw.style.background = st.bg;
+                sw.style.borderColor = st.border;
+                item.append(sw, document.createTextNode(label));
+                legendEl.appendChild(item);
+            });
+
+            const query = (document.getElementById("pt-search").value || "").trim().toLowerCase();
+            const byCoord = new Map();
+            ALL_ELEMENTS.forEach(el => {
+                const c = PERIODIC_POSITIONS[el.z];
+                if (c) byCoord.set(`${c[0]}:${c[1]}`, el);
+            });
+
+            const gridEl = document.getElementById("periodic-table");
+            gridEl.innerHTML = "";
+
+            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(row => {
+                if (row === 8) {
+                    const gap = document.createElement("div");
+                    gap.style.gridColumn = "span 18";
+                    gap.style.height = "10px";
+                    gridEl.appendChild(gap);
+                    return;
+                }
+                if (row === 9 || row === 10) {
+                    const lbl = document.createElement("div");
+                    lbl.className = "pt-series-label";
+                    lbl.textContent = row === 9 ? "Lantanidi (57–71)" : "Attinidi (89–103)";
+                    gridEl.appendChild(lbl);
+                }
+                const startCol = (row === 9 || row === 10) ? 4 : 1;
+                for (let col = startCol; col <= 18; col++) {
+                    if (row === 6 && col === 3) {
+                        const ph = document.createElement("div");
+                        ph.className = "pt-placeholder";
+                        ph.textContent = "57–71";
+                        gridEl.appendChild(ph);
+                        continue;
+                    }
+                    if (row === 7 && col === 3) {
+                        const ph = document.createElement("div");
+                        ph.className = "pt-placeholder";
+                        ph.textContent = "89–103";
+                        gridEl.appendChild(ph);
+                        continue;
+                    }
+                    const el = byCoord.get(`${row}:${col}`);
+                    if (!el) {
+                        const sp = document.createElement("div");
+                        sp.className = "pt-spacer";
+                        gridEl.appendChild(sp);
+                        continue;
+                    }
+                    const isDrawn = drawnSet.has(el.z);
+                    const isLatest = state.lastDrawn === el.z;
+                    const match = !query || el.s.toLowerCase().includes(query) || el.n.toLowerCase().includes(query) || String(el.z) === query;
+                    const st = CATEGORY_STYLE[el.family] || { bg: "#f8fafc", border: "#cbd5e1", ink: "#0f172a" };
+
+                    const cell = document.createElement("button");
+                    cell.type = "button";
+                    cell.className = "pt-cell" + (isDrawn ? " drawn" : "") + (isLatest ? " latest" : "") + (!match ? " dimmed" : "");
+                    cell.style.setProperty("--cat-bg", st.bg);
+                    cell.style.setProperty("--cat-border", st.border);
+                    cell.style.setProperty("--cat-ink", st.ink);
+                    cell.title = `Z=${el.z} ${el.n} (${el.s}) — ${el.family}`;
+                    cell.innerHTML = `<span class="pt-cell-z">${el.z}</span><span class="pt-cell-sym">${el.s}</span><span class="pt-cell-name">${el.n}</span>`;
+                    cell.addEventListener("click", () => {
+                        if (drawnSet.has(el.z)) {
+                            state.drawnNumbers = state.drawnNumbers.filter(n => n !== el.z);
+                            if (state.lastDrawn === el.z) state.lastDrawn = state.drawnNumbers[state.drawnNumbers.length - 1] || null;
+                        } else {
+                            state.gameStarted = true;
+                            state.drawnNumbers.push(el.z);
+                            state.lastDrawn = el.z;
+                        }
+                        saveState(true);
+                        renderDraw();
+                    });
+                    gridEl.appendChild(cell);
+                }
+            });
+        }
+
+        function renderCard() {
+            updateStatusBadges();
+            const lastEl = BY_Z.get(state.lastDrawn);
+            document.getElementById("card-last-sym").textContent = lastEl ? lastEl.s : "—";
+            document.getElementById("card-last-name").textContent = lastEl ? `${lastEl.n} (Z=${lastEl.z})` : "Nessuno";
+
+            const gridEl = document.getElementById("board-grid");
+            gridEl.innerHTML = "";
+
+            GROUPS_DATA.forEach(group => {
+                const head = document.createElement("div");
+                head.className = "col-header";
+                head.style.background = group.headerBg;
+                head.innerHTML = `<div class="col-roman-num"><span class="col-roman">${group.roman}</span><span class="col-num">(${group.groupNum})</span></div><span class="col-family">${group.family}</span>`;
+                gridEl.appendChild(head);
+            });
+
+            currentCard.forEach(row => {
+                row.forEach(({ group, element }) => {
+                    if (!element) {
+                        const hole = document.createElement("div");
+                        hole.className = "cell-empty";
+                        gridEl.appendChild(hole);
+                        return;
+                    }
+                    const isMarked = markedSet.has(element.s);
+                    const isLatest = state.lastDrawn === element.z;
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "cell-element" + (isMarked ? " cell-marked" : "") + (isLatest ? " cell-drawn-hint" : "");
+                    btn.style.setProperty("--group-bg", group.bg);
+                    btn.style.setProperty("--group-border", group.border);
+                    btn.style.setProperty("--group-ink", group.ink);
+                    btn.innerHTML = `<span class="cell-z">${element.z}</span><span class="cell-symbol">${element.s}</span><span class="cell-name">${element.n}</span>`;
+                    btn.addEventListener("click", () => {
+                        if (markedSet.has(element.s)) markedSet.delete(element.s);
+                        else markedSet.add(element.s);
+                        saveMarksForPlayer(activePlayer, markedSet);
+                        evaluateCardProgress(true);
+                        renderCard();
+                    });
+                    gridEl.appendChild(btn);
+                });
+            });
+        }
+
+        function drawNextElement() {
+            const drawnSet = new Set(state.drawnNumbers);
+            const remaining = ALL_ELEMENTS.filter(el => !drawnSet.has(el.z));
+            if (remaining.length === 0) {
+                stopAutoDraw();
+                showToast("Tutti i 118 elementi sono stati estratti!", "#059669");
+                return;
+            }
+            const picked = remaining[Math.floor(Math.random() * remaining.length)];
+            state.gameStarted = true;
+            state.phase = "draw";
+            state.drawnNumbers.push(picked.z);
+            state.lastDrawn = picked.z;
+            saveState(true);
+            renderDraw();
+            showToast(`Estratto: ${picked.s} — ${picked.n} (Z=${picked.z})`, "#4f46e5");
+        }
+
+        function stopAutoDraw() {
+            if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+            const btn = document.getElementById("btn-auto-draw");
+            if (btn) btn.textContent = "⏱ Auto-estrazione (4s): OFF";
+        }
+
+        // Eventi navigazione & azioni
+        document.getElementById("lobby-form").addEventListener("submit", e => {
+            e.preventDefault();
+            const name = document.getElementById("player-name-input").value.trim();
+            if (name) openPlayerCard(name);
+        });
+
+        document.getElementById("btn-start").addEventListener("click", () => {
+            const typed = document.getElementById("player-name-input").value.trim();
+            if (typed) ensurePlayer(typed);
+            state.gameStarted = true;
+            state.phase = "roster";
+            saveState(true);
+            showToast("▶ Partita avviata! Verifica i ragazzi connessi.", "#059669");
+            showScreen("roster");
+        });
+
+        document.getElementById("btn-nav-roster").addEventListener("click", () => {
+            stopAutoDraw();
+            state.phase = "roster";
+            saveState(true);
+            showScreen("roster");
+        });
+
+        document.getElementById("btn-nav-draw").addEventListener("click", () => {
+            state.phase = "draw";
+            saveState(true);
+            showScreen("draw");
+        });
+
+        document.getElementById("btn-nav-card").addEventListener("click", () => {
+            stopAutoDraw();
+            if (activePlayer) openPlayerCard(activePlayer);
+            else showScreen("lobby");
+        });
+
+        document.getElementById("btn-go-draw").addEventListener("click", () => {
+            state.gameStarted = true;
+            state.phase = "draw";
+            saveState(true);
+            showScreen("draw");
+        });
+
+        document.getElementById("btn-roster-to-lobby").addEventListener("click", () => {
+            state.phase = "lobby";
+            saveState(true);
+            showScreen("lobby");
+        });
+
+        document.getElementById("roster-add-form").addEventListener("submit", e => {
+            e.preventDefault();
+            const inp = document.getElementById("roster-add-input");
+            const name = inp.value.trim();
+            if (!name) return;
+            ensurePlayer(name);
+            saveState(true);
+            inp.value = "";
+            renderRoster();
+            renderLobby();
+        });
+
+        document.getElementById("btn-draw-element").addEventListener("click", drawNextElement);
+
+        document.getElementById("btn-auto-draw").addEventListener("click", () => {
+            if (autoTimer) {
+                stopAutoDraw();
+                showToast("Auto-estrazione disattivata.", "#334155");
+            } else {
+                drawNextElement();
+                autoTimer = setInterval(drawNextElement, 4000);
+                document.getElementById("btn-auto-draw").textContent = "⏱ Auto-estrazione (4s): ON";
+                showToast("Auto-estrazione attiva (ogni 4s).", "#4f46e5");
+            }
+        });
+
+        document.getElementById("btn-reset-draws").addEventListener("click", () => {
+            stopAutoDraw();
+            state.drawnNumbers = [];
+            state.lastDrawn = null;
+            saveState(true);
+            renderDraw();
+            showToast("Estrazioni azzerate.", "#334155");
+        });
+
+        document.getElementById("btn-draw-to-roster").addEventListener("click", () => {
+            stopAutoDraw();
+            state.phase = "roster";
+            saveState(true);
+            showScreen("roster");
+        });
+
+        document.getElementById("btn-draw-to-card").addEventListener("click", () => {
+            stopAutoDraw();
+            if (activePlayer) openPlayerCard(activePlayer);
+            else showScreen("lobby");
+        });
+
+        document.getElementById("pt-search").addEventListener("input", renderDraw);
+
+        document.getElementById("btn-card-to-roster").addEventListener("click", () => showScreen("roster"));
+        document.getElementById("btn-card-to-draw").addEventListener("click", () => showScreen("draw"));
+        document.getElementById("btn-card-reset").addEventListener("click", () => {
+            markedSet.clear();
+            announcedSet.clear();
+            saveMarksForPlayer(activePlayer, markedSet);
+            evaluateCardProgress(false);
+            renderCard();
+            showToast("Caselle azzerate.", "#334155");
+        });
+        document.getElementById("btn-change-student").addEventListener("click", () => {
+            document.getElementById("player-name-input").value = activePlayer;
+            showScreen("lobby");
+        });
+
+        document.getElementById("btn-mark-last").addEventListener("click", () => {
+            const el = BY_Z.get(state.lastDrawn);
+            if (!el || markedSet.has(el.s)) return;
+            markedSet.add(el.s);
+            saveMarksForPlayer(activePlayer, markedSet);
+            evaluateCardProgress(true);
+            renderCard();
+        });
+
+        // Modale QR
+        const qrModal = document.getElementById("qr-modal");
+        const qrUrlInput = document.getElementById("qr-url-input");
+        const qrUrlPreview = document.getElementById("qr-url-preview");
+        const qrCanvas = document.getElementById("qr-canvas");
+
+        function refreshQr() {
+            const val = (qrUrlInput.value || "").trim() || state.publicUrl || defaultPublicUrl();
+            qrUrlPreview.textContent = val;
+            PureQR.renderToCanvas(qrCanvas, val);
+        }
+
+        function openQrModal() {
+            qrUrlInput.value = state.publicUrl || defaultPublicUrl();
+            refreshQr();
+            qrModal.classList.remove("hidden");
+        }
+
+        document.getElementById("btn-open-qr").addEventListener("click", openQrModal);
+        document.getElementById("btn-lobby-qr").addEventListener("click", openQrModal);
+        document.getElementById("btn-close-qr").addEventListener("click", () => qrModal.classList.add("hidden"));
+        qrModal.addEventListener("click", e => { if (e.target === qrModal) qrModal.classList.add("hidden"); });
+
+        qrUrlInput.addEventListener("input", () => {
+            const val = (qrUrlInput.value || "").trim();
+            if (/^https?:\/\//i.test(val)) {
+                state.publicUrl = val;
+                saveState(true);
+            }
+            refreshQr();
+        });
+
+        document.getElementById("btn-copy-qr").addEventListener("click", () => {
+            const val = (qrUrlInput.value || "").trim() || state.publicUrl;
+            const ta = document.createElement("textarea");
+            ta.value = val;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); showToast("Link copiato!", "#059669"); }
+            catch { showToast("Copia non riuscita.", "#be123c"); }
+            ta.remove();
+        });
+
+        document.getElementById("btn-download-qr").addEventListener("click", () => {
+            try {
+                const a = document.createElement("a");
+                a.href = qrCanvas.toDataURL("image/png");
+                a.download = "tombola-chimica-qr.png";
+                a.click();
+            } catch {
+                showToast("Impossibile esportare il PNG.", "#be123c");
+            }
+        });
+
+        // Sincronizzazione
+        if (channel) {
+            channel.onmessage = ev => {
+                if (ev.data && ev.data.type === "state" && ev.data.payload) {
+                    state = ev.data.payload;
+                    updateStatusBadges();
+                    if (!lobbyScreen.classList.contains("hidden")) renderLobby();
+                    if (!rosterScreen.classList.contains("hidden")) renderRoster();
+                    if (!drawScreen.classList.contains("hidden")) renderDraw();
+                    if (!cardScreen.classList.contains("hidden")) renderCard();
+                }
+            };
+        }
+
+        window.addEventListener("storage", ev => {
+            if (ev.key === STORAGE_KEY && ev.newValue) {
+                loadState();
+                updateStatusBadges();
+                if (!lobbyScreen.classList.contains("hidden")) renderLobby();
+                if (!rosterScreen.classList.contains("hidden")) renderRoster();
+                if (!drawScreen.classList.contains("hidden")) renderDraw();
+                if (!cardScreen.classList.contains("hidden")) renderCard();
+            }
+        });
+
+        // Avvio
+        loadState();
+        const savedPlayer = readStorage(ACTIVE_PLAYER_KEY);
+        if (savedPlayer && state.players[normalizeName(savedPlayer)]) {
+            activePlayer = savedPlayer;
+            document.getElementById("player-name-input").value = savedPlayer;
+        }
+        updateStatusBadges();
+        showScreen("lobby");
+    })();
+    </script>
+</body>
+</html>
